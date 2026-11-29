@@ -1,0 +1,10 @@
+name = "nova-ai-v2-api"
+main = "src/index.ts"
+compatibility_date = "2026-11-29"
+
+[vars]
+GEMINI_MODEL = "gemini-2.5-flash"
+CORS_ORIGINS = "*"
+
+# Add D1, R2, Queues, and Workflows bindings in later implementation stages.
+# Keep provider API keys in Worker secrets, never in this file.
