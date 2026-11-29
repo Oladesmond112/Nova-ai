@@ -43,6 +43,24 @@ curl -X POST http://localhost:8787/v1/chat/messages \
 
 Do not deploy this Worker over the existing production Worker. First create a separate Cloudflare Worker named `nova-ai-v2-api`, add its `GEMINI_API_KEY` secret, test health and chat, and only then plan Android cutover.
 
+## D1 database foundation
+
+The first schema migration is in `migrations/0001_initial_schema.sql`. It defines users, secure-session token records, verification/reset tokens, conversations, messages, generation jobs, private media metadata, credit wallets and ledger, subscriptions, payments, provider usage, webhook idempotency, and audit logs.
+
+Create the database once:
+
+```bash
+npx wrangler d1 create nova-ai-v2-db
+```
+
+Copy the returned database ID into a D1 binding named `DB` in `wrangler.toml`, then apply the migration:
+
+```bash
+npx wrangler d1 migrations apply nova-ai-v2-db --remote
+```
+
+Do not invent or reuse a database ID. The D1 binding is intentionally not configured until the real database has been created in the target Cloudflare account.
+
 ## Planned stages
 
 1. Gemini chat validation, performance and streaming.
