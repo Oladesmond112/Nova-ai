@@ -202,7 +202,8 @@ export default {
         status: "healthy",
         request_id: id,
       });
-    } else if (request.method === "POST" && url.pathname === "/v1/chat/messages") {
+    } else if (request.method === "POST" && (url.pathname === "/v1/chat/messages" || url.pathname === "/")) {
+      // Root POST is a temporary compatibility route for the current Android client.
       response = await handleChat(request, env, id);
     } else {
       response = json({
