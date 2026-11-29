@@ -2,9 +2,14 @@ name = "nova-ai-v2-api"
 main = "src/index.ts"
 compatibility_date = "2026-11-29"
 
+[[d1_databases]]
+binding = "DB"
+database_name = "nova-ai-v2-db"
+database_id = "5a9cc5b4-dd8b-4901-83a6-8a2b40002a45"
+migrations_dir = "migrations"
+
 [vars]
 GEMINI_MODEL = "gemini-2.5-flash"
 CORS_ORIGINS = "*"
 
-# Add D1, R2, Queues, and Workflows bindings in later implementation stages.
 # Keep provider API keys in Worker secrets, never in this file.
