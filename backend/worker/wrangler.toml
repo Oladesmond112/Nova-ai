@@ -1,4 +1,4 @@
-name = "nova-ai-v2-api"
+name = "nova-ai-v2-backend"
 main = "src/index.ts"
 compatibility_date = "2026-11-29"
 
