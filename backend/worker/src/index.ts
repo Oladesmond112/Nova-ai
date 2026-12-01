@@ -112,27 +112,46 @@ async function handleChat(request: Request, env: Env, id: string): Promise<Respo
   const startedAt = Date.now();
 
   try {
-    const upstream = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-      {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const requestBody = JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+      contents,
+      generationConfig: { temperature: 0.7, maxOutputTokens: 2048 },
+    });
+
+    // Retry only temporary provider overload/server errors. Keep one overall timeout.
+    let upstream: Response | undefined;
+    let payload: {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      error?: { message?: string; status?: string };
+    } = {};
+    const retryableStatuses = new Set([429, 500, 502, 503, 504]);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      upstream = await fetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "x-goog-api-key": env.GEMINI_API_KEY,
         },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
-          contents,
-          generationConfig: { temperature: 0.7, maxOutputTokens: 2048 },
-        }),
+        body: requestBody,
         signal: controller.signal,
-      },
-    );
+      });
 
-    const payload = await upstream.json() as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-      error?: { message?: string; status?: string };
-    };
+      try {
+        payload = await upstream.json() as typeof payload;
+      } catch {
+        payload = {};
+      }
+
+      if (upstream.ok || !retryableStatuses.has(upstream.status) || attempt === 2) break;
+      console.warn("Gemini temporary provider error; retrying", {
+        http_status: upstream.status,
+        attempt: attempt + 1,
+      });
+      await new Promise((resolve) => setTimeout(resolve, attempt === 0 ? 500 : 1200));
+    }
+
+    if (!upstream) throw new Error("Gemini request was not attempted");
 
     if (!upstream.ok) {
       // Safe diagnostics: record Google's status and error text, never the API key.
@@ -141,16 +160,16 @@ async function handleChat(request: Request, env: Env, id: string): Promise<Respo
         provider_status: payload.error?.status || "unknown",
         provider_message: payload.error?.message || "No provider error message returned",
       });
-      const status = upstream.status === 429 ? 503 : 502;
+      const temporarilyUnavailable = retryableStatuses.has(upstream.status);
       return json({
         success: false, request_id: id, data: null,
         error: {
-          code: upstream.status === 429 ? "AI_RATE_LIMITED" : "AI_PROVIDER_ERROR",
-          message: upstream.status === 429
-            ? "NOVA is receiving too many requests. Please try again shortly."
+          code: temporarilyUnavailable ? "AI_PROVIDER_BUSY" : "AI_PROVIDER_ERROR",
+          message: temporarilyUnavailable
+            ? "NOVA's AI provider is temporarily busy. Please try again in a moment."
             : "NOVA could not get a response from its AI provider.",
         },
-      }, status);
+      }, temporarilyUnavailable ? 503 : 502);
     }
 
     const reply = (payload.candidates?.[0]?.content?.parts || [])
