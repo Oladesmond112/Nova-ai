@@ -9,7 +9,7 @@ database_id = "5a9cc5b4-dd8b-4901-83a6-8a2b40002a45"
 migrations_dir = "migrations"
 
 [vars]
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemini-3.8-flash"
 CORS_ORIGINS = "*"
 
 # Keep provider API keys in Worker secrets, never in this file.
