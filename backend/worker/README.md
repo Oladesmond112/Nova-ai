@@ -69,3 +69,4 @@ Do not invent or reuse a database ID. The D1 binding is intentionally not config
 4. Image provider integration after provider selection and credential setup.
 5. Kling video jobs using Queues/Workflows and idempotent credit reservations.
 6. Voice, billing, subscriptions, observability and security hardening.
+NOVA AI backend deployment update.
