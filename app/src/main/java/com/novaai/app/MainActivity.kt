@@ -54,7 +54,7 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-private const val NOVA_API_URL = "https://nova-ai-backend.olamilekankolawole7.workers.dev/"
+private const val NOVA_API_URL = "https://nova-ai-v2-backend.olamilekankolawole7.workers.dev/v1/chat/messages"
 
 private val Night = Color(0xFF090B14)
 private val Panel = Color(0xFF141827)
