@@ -44,6 +44,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
@@ -344,9 +347,36 @@ private fun MessageBubble(message: ChatMessage) {
                 letterSpacing = 1.sp
             )
             Spacer(Modifier.height(6.dp))
-            Text(message.text, color = SoftWhite, fontSize = 14.sp, lineHeight = 21.sp)
+            MarkdownText(message.text)
         }
     }
+}
+
+@Composable
+private fun MarkdownText(markdown: String) {
+    val formatted = remember(markdown) {
+        buildAnnotatedString {
+            val boldPattern = Regex("\\*\\*(.+?)\\*\\*")
+            markdown.lines().forEachIndexed { lineIndex, originalLine ->
+                if (lineIndex > 0) append("\n")
+                val line = if (originalLine.startsWith("* ")) {
+                    "• " + originalLine.removePrefix("* ")
+                } else {
+                    originalLine
+                }
+                var cursor = 0
+                boldPattern.findAll(line).forEach { match ->
+                    append(line.substring(cursor, match.range.first))
+                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                        append(match.groupValues[1])
+                    }
+                    cursor = match.range.last + 1
+                }
+                append(line.substring(cursor))
+            }
+        }
+    }
+    Text(formatted, color = SoftWhite, fontSize = 14.sp, lineHeight = 21.sp)
 }
 
 @Composable
