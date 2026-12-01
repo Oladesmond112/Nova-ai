@@ -135,6 +135,12 @@ async function handleChat(request: Request, env: Env, id: string): Promise<Respo
     };
 
     if (!upstream.ok) {
+      // Safe diagnostics: record Google's status and error text, never the API key.
+      console.error("Gemini provider error", {
+        http_status: upstream.status,
+        provider_status: payload.error?.status || "unknown",
+        provider_message: payload.error?.message || "No provider error message returned",
+      });
       const status = upstream.status === 429 ? 503 : 502;
       return json({
         success: false, request_id: id, data: null,
@@ -168,6 +174,11 @@ async function handleChat(request: Request, env: Env, id: string): Promise<Respo
     });
   } catch (error) {
     const timedOut = error instanceof Error && error.name === "AbortError";
+    console.error("Gemini connection failure", {
+      name: error instanceof Error ? error.name : "unknown",
+      message: error instanceof Error ? error.message : "Unknown error",
+      timedOut,
+    });
     return json({
       success: false, request_id: id, data: null,
       error: {
