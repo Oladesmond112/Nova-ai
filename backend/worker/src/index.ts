@@ -17,7 +17,7 @@ interface ChatRequest {
 const MAX_MESSAGE_LENGTH = 10_000;
 const MAX_HISTORY_ITEMS = 20;
 const MAX_HISTORY_TEXT_LENGTH = 20_000;
-const GEMINI_TIMEOUT_MS = 25_000;
+const GEMINI_TIMEOUT_MS = 50_000;
 
 const SYSTEM_INSTRUCTION = `You are NOVA AI, a helpful, accurate, creative AI assistant.
 Be clear, useful, and honest. If you are unsure, say so.
