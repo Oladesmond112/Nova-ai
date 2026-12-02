@@ -91,7 +91,7 @@ class MainActivity : ComponentActivity() {
             connection = (URL(NOVA_API_URL).openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 connectTimeout = 20000
-                readTimeout = 60000
+                readTimeout = 70000
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json; charset=utf-8")
                 setRequestProperty("Accept", "application/json")
@@ -124,7 +124,9 @@ class MainActivity : ComponentActivity() {
             val json = JSONObject(responseText)
 
             if (status !in 200..299 || !json.optBoolean("success", false)) {
-                val error = json.optString("error", "NOVA could not complete that request.")
+                val errorObject = json.optJSONObject("error")
+                val error = errorObject?.optString("message")
+                    ?: json.optString("error", "NOVA could not complete that request.")
                 val details = json.optJSONObject("details")?.optString("message").orEmpty()
                 return@withContext Result.failure(
                     IllegalStateException(if (details.isNotBlank()) "$error\n$details" else error)
